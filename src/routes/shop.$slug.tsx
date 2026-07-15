@@ -47,7 +47,7 @@ export const Route = createFileRoute("/shop/$slug")({
 });
 
 function PDP() {
-  const { product } = Route.useLoaderData();
+  const { product } = Route.useLoaderData() as { product: Product };
   const navigate = useNavigate();
   const [activeImg, setActiveImg] = useState(0);
   const [size, setSize] = useState(product.sizes[0]);
