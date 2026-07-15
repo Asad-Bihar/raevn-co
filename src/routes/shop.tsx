@@ -1,0 +1,132 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { ProductCard } from "@/components/site/ProductCard";
+import { z } from "zod";
+
+const searchSchema = z.object({
+  c: z.string().optional(),
+  sort: z.enum(["new", "popular", "price-asc", "price-desc"]).optional(),
+});
+
+export const Route = createFileRoute("/shop")({
+  validateSearch: (s) => searchSchema.parse(s),
+  head: () => ({
+    meta: [
+      { title: "Shop — RAEVN" },
+      { name: "description", content: "Shop the full RAEVN collection. Oversized, knitwear, cargo, accessories, and more." },
+      { property: "og:title", content: "Shop — RAEVN" },
+    ],
+    links: [{ rel: "canonical", href: "/shop" }],
+  }),
+  component: Shop,
+});
+
+function Shop() {
+  const { c, sort = "new" } = Route.useSearch();
+  const [priceMax, setPriceMax] = useState(30000);
+
+  const active = CATEGORIES.find((cat) => cat.slug === c);
+  const filtered = useMemo(() => {
+    let list = active ? PRODUCTS.filter(active.filter) : PRODUCTS;
+    list = list.filter((p) => p.price <= priceMax);
+    switch (sort) {
+      case "price-asc": return [...list].sort((a, b) => a.price - b.price);
+      case "price-desc": return [...list].sort((a, b) => b.price - a.price);
+      case "popular": return [...list].sort((a, b) => Number(!!b.isBestseller) - Number(!!a.isBestseller));
+      default: return [...list].sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
+    }
+  }, [active, sort, priceMax]);
+
+  return (
+    <div>
+      <div className="border-b border-border/60">
+        <div className="container-luxe py-16 md:py-20">
+          <div className="tracked text-gold mb-4">Collection</div>
+          <h1 className="font-display text-5xl md:text-7xl">{active?.label ?? "All Pieces"}</h1>
+          <p className="mt-4 text-muted-foreground max-w-lg">
+            {filtered.length} piece{filtered.length === 1 ? "" : "s"} · Considered, limited, made to be lived in.
+          </p>
+        </div>
+      </div>
+
+      <div className="container-luxe py-10 grid lg:grid-cols-[240px_1fr] gap-10">
+        {/* Filters */}
+        <aside className="space-y-8">
+          <div>
+            <h3 className="tracked text-foreground/70 mb-4">Category</h3>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link
+                  to="/shop"
+                  search={{}}
+                  className={`hover:text-gold ${!active ? "text-gold" : ""}`}
+                >
+                  All
+                </Link>
+              </li>
+              {CATEGORIES.map((cat) => (
+                <li key={cat.slug}>
+                  <Link
+                    to="/shop"
+                    search={{ c: cat.slug }}
+                    className={`hover:text-gold ${active?.slug === cat.slug ? "text-gold" : ""}`}
+                  >
+                    {cat.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="tracked text-foreground/70 mb-4">Price</h3>
+            <input
+              type="range" min={1000} max={30000} step={500}
+              value={priceMax}
+              onChange={(e) => setPriceMax(Number(e.target.value))}
+              className="w-full accent-gold"
+            />
+            <div className="mt-2 text-xs text-muted-foreground">Up to ₹{priceMax.toLocaleString("en-IN")}</div>
+          </div>
+        </aside>
+
+        {/* Grid */}
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <span className="text-xs text-muted-foreground">{filtered.length} results</span>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="tracked text-muted-foreground">Sort</span>
+              <select
+                value={sort}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  const url = new URL(window.location.href);
+                  url.searchParams.set("sort", v);
+                  window.history.replaceState({}, "", url.toString());
+                  // trigger route re-eval
+                  window.dispatchEvent(new PopStateEvent("popstate"));
+                }}
+                className="bg-transparent border border-border px-3 py-2 focus:border-gold outline-none"
+              >
+                <option value="new">Newest</option>
+                <option value="popular">Popular</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="py-24 text-center text-muted-foreground">No pieces match these filters.</div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+              {filtered.map((p, i) => (
+                <ProductCard key={p.id} product={p} index={i} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
