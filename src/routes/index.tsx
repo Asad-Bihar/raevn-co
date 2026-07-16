@@ -11,10 +11,10 @@ import { ProductCard } from "@/components/site/ProductCard";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "RAEVN — Winter '26 · Contemporary Luxury" },
-      { name: "description", content: "Discover the RAEVN Winter '26 collection. Oversized silhouettes, honest fabrics, quiet luxury." },
-      { property: "og:title", content: "RAEVN — Winter '26" },
-      { property: "og:description", content: "Considered silhouettes, honest fabrics, quiet luxury." },
+      { title: "RAEVN" },
+      { name: "description", content: "RAEVN is a built for those who lead, not follow. Inspired by the intelligence, mystery, and strength of the raven." },
+      { property: "og:title", content: "RAEVN" },
+      { property: "og:description", content: "RAEVN is a built for those who lead, not follow. Inspired by the intelligence, mystery, and strength of the raven." },
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
