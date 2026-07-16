@@ -4,7 +4,17 @@ import { formatINR, useCart } from "@/lib/store";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/checkout")({
-  head: () => ({ meta: [{ title: "Checkout — RAEVN" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "Checkout — RAEVN" },
+      { name: "description", content: "Secure RAEVN checkout — enter shipping details and pay by Razorpay (card, UPI, wallets, netbanking) or Cash on Delivery." },
+      { property: "og:title", content: "Checkout — RAEVN" },
+      { property: "og:description", content: "Secure RAEVN checkout with Razorpay or Cash on Delivery." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/checkout" },
+      { name: "robots", content: "noindex" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/checkout" }],
+  }),
   component: Checkout,
 });
 

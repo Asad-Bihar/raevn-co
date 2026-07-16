@@ -4,7 +4,16 @@ import { useWishlist } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Wishlist — RAEVN" },
+      { name: "description", content: "Your saved RAEVN pieces — kept in one place, ready to revisit or move into your bag." },
+      { property: "og:title", content: "Wishlist — RAEVN" },
+      { property: "og:description", content: "Your saved RAEVN pieces, kept in one place." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/wishlist" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/wishlist" }],
+  }),
   component: Wishlist,
 });
 

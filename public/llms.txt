@@ -1,0 +1,24 @@
+# RAEVN
+
+> RAEVN is a quiet-luxury Indian fashion house. Considered, limited-run pieces — cashmere overcoats, heavyweight knits, tailored cargo, and accessories — designed to be worn for a decade.
+
+## Pages
+
+- [Home](/): Featured collection, editorial, and best sellers.
+- [Shop](/shop): Full collection with category, price, and sort filters.
+- [Our Story](/about): The RAEVN atelier — manifesto, sourcing, and craft.
+- [Contact](/contact): Reach the atelier in Mumbai.
+- [Track Order](/track): Look up the status of an existing order.
+
+## Featured products
+
+- [Eclipse Oversized Hoodie](/shop/eclipse-oversized-hoodie): Heavyweight loopback cotton hoodie.
+- [Atelier Cashmere Coat](/shop/atelier-cashmere-coat): Longline wool-cashmere overcoat.
+- [Monolith Cargo Trouser](/shop/monolith-cargo-trouser): Utility cargo in heavyweight ripstop cotton.
+- [Noir Heavyweight Crewneck](/shop/noir-crewneck): Garment-dyed 440 GSM fleece crewneck.
+
+## Optional
+
+- [Refund Policy](/refund): 14-day returns, exchanges, and damaged-in-transit process.
+- [Privacy Policy](/privacy): How RAEVN collects and uses information.
+- [Terms & Conditions](/terms): Terms governing orders and site use.

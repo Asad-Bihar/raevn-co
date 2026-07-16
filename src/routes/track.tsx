@@ -2,7 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 export const Route = createFileRoute("/track")({
-  head: () => ({ meta: [{ title: "Track Order — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Track Order — RAEVN" },
+      { name: "description", content: "Enter your RAEVN order ID and email to view live status — from placed to delivered." },
+      { property: "og:title", content: "Track Order — RAEVN" },
+      { property: "og:description", content: "Track your RAEVN order from placed to delivered." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/track" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/track" }],
+  }),
   component: Track,
 });
 

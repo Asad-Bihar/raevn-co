@@ -18,6 +18,7 @@ export const Route = createFileRoute("/shop/$slug")({
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Not found — RAEVN" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
+    const url = `https://raevn-india.lovable.app/shop/${params.slug}`;
     return {
       meta: [
         { title: `${p.name} — RAEVN` },
@@ -26,8 +27,44 @@ export const Route = createFileRoute("/shop/$slug")({
         { property: "og:description", content: p.description },
         { property: "og:image", content: p.images[0] },
         { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
       ],
-      links: [{ rel: "canonical", href: `/shop/${params.slug}` }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.name,
+            image: p.images,
+            description: p.description,
+            sku: p.id,
+            brand: { "@type": "Brand", name: "RAEVN" },
+            category: p.category,
+            offers: {
+              "@type": "Offer",
+              url,
+              priceCurrency: "INR",
+              price: p.price,
+              availability: "https://schema.org/InStock",
+              itemCondition: "https://schema.org/NewCondition",
+            },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://raevn-india.lovable.app/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "https://raevn-india.lovable.app/shop" },
+              { "@type": "ListItem", position: 3, name: p.name, item: url },
+            ],
+          }),
+        },
+      ],
     };
   },
   notFoundComponent: () => (
@@ -167,9 +204,9 @@ function PDP() {
           {/* Qty */}
           <div className="mt-8 flex items-center gap-4">
             <div className="flex items-center border border-border">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3 hover:text-gold"><Minus className="h-4 w-4" /></button>
-              <span className="w-10 text-center">{qty}</span>
-              <button onClick={() => setQty((q) => q + 1)} className="p-3 hover:text-gold"><Plus className="h-4 w-4" /></button>
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity" className="p-3 hover:text-gold"><Minus className="h-4 w-4" /></button>
+              <span className="w-10 text-center" aria-live="polite">{qty}</span>
+              <button onClick={() => setQty((q) => q + 1)} aria-label="Increase quantity" className="p-3 hover:text-gold"><Plus className="h-4 w-4" /></button>
             </div>
             <button
               onClick={() => wish.toggle(product.id)}

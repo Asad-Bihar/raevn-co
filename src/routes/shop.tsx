@@ -14,10 +14,25 @@ export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
       { title: "Shop — RAEVN" },
-      { name: "description", content: "Shop the full RAEVN collection. Oversized, knitwear, cargo, accessories, and more." },
+      { name: "description", content: "Shop the full RAEVN collection — oversized outerwear, knitwear, cargo, tailoring, and accessories from an Indian quiet-luxury house." },
       { property: "og:title", content: "Shop — RAEVN" },
+      { property: "og:description", content: "Shop the full RAEVN collection — oversized outerwear, knitwear, cargo, tailoring, and accessories." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/shop" },
     ],
-    links: [{ rel: "canonical", href: "/shop" }],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/shop" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://raevn-india.lovable.app/" },
+            { "@type": "ListItem", position: 2, name: "Shop", item: "https://raevn-india.lovable.app/shop" },
+          ],
+        }),
+      },
+    ],
   }),
   component: Shop,
 });
@@ -84,6 +99,7 @@ function Shop() {
               type="range" min={1000} max={30000} step={500}
               value={priceMax}
               onChange={(e) => setPriceMax(Number(e.target.value))}
+              aria-label={`Maximum price filter, up to ₹${priceMax.toLocaleString("en-IN")}`}
               className="w-full accent-gold"
             />
             <div className="mt-2 text-xs text-muted-foreground">Up to ₹{priceMax.toLocaleString("en-IN")}</div>
@@ -98,6 +114,7 @@ function Shop() {
               <span className="tracked text-muted-foreground">Sort</span>
               <select
                 value={sort}
+                aria-label="Sort products"
                 onChange={(e) => {
                   const v = e.target.value;
                   const url = new URL(window.location.href);

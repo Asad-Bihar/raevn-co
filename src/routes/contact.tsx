@@ -4,7 +4,16 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({ meta: [{ title: "Contact — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Contact RAEVN — Atelier in Mumbai" },
+      { name: "description", content: "Reach the RAEVN atelier in Kala Ghoda, Mumbai — for orders, bespoke requests, or press. We respond within 24 hours." },
+      { property: "og:title", content: "Contact RAEVN — Atelier in Mumbai" },
+      { property: "og:description", content: "Reach the RAEVN atelier in Kala Ghoda, Mumbai for orders, bespoke requests, or press." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/contact" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/contact" }],
+  }),
   component: Contact,
 });
 
@@ -37,10 +46,10 @@ function Contact() {
         }}
         className="space-y-5"
       >
-        <input required name="name" placeholder="Name" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold" />
-        <input required type="email" name="email" placeholder="Email" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold" />
-        <input name="subject" placeholder="Subject" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold" />
-        <textarea required rows={5} name="message" placeholder="Message" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold resize-none" />
+        <input required name="name" aria-label="Your name" placeholder="Name" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold" />
+        <input required type="email" name="email" aria-label="Your email address" placeholder="Email" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold" />
+        <input name="subject" aria-label="Subject" placeholder="Subject" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold" />
+        <textarea required rows={5} name="message" aria-label="Your message" placeholder="Message" className="w-full bg-transparent border-b border-border py-3 outline-none focus:border-gold resize-none" />
         <button disabled={sending} className="w-full bg-foreground text-background py-4 tracked hover:bg-gold hover:text-gold-foreground transition disabled:opacity-60">
           {sending ? "Sending…" : "Send Message"}
         </button>

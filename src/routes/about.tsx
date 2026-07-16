@@ -6,9 +6,12 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "Our Story — RAEVN" },
-      { name: "description", content: "The RAEVN atelier — a study in restraint, craft, and quiet luxury." },
+      { name: "description", content: "The RAEVN atelier — a Mumbai-founded house of quiet luxury, designing in limited runs from mills across Italy, Japan, and India." },
+      { property: "og:title", content: "Our Story — RAEVN" },
+      { property: "og:description", content: "The RAEVN atelier — a Mumbai-founded house of quiet luxury, designing in limited runs." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/about" },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/about" }],
   }),
   component: About,
 });
@@ -17,7 +20,7 @@ function About() {
   return (
     <div>
       <section className="relative h-[60vh] overflow-hidden">
-        <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={hero} alt="RAEVN atelier campaign imagery" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
         <div className="relative container-luxe h-full flex items-end pb-16">
           <div>
@@ -39,7 +42,7 @@ function About() {
       </section>
 
       <section className="container-luxe pb-24">
-        <img src={c1} alt="Atelier" className="w-full aspect-[16/7] object-cover" />
+        <img src={c1} alt="Atelier workspace at RAEVN Mumbai" className="w-full aspect-[16/7] object-cover" />
       </section>
 
       <section className="container-luxe pb-24 grid md:grid-cols-3 gap-10 text-center">
