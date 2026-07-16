@@ -8,15 +8,44 @@ import c3 from "@/assets/collection-3.jpg";
 import { PRODUCTS } from "@/lib/products";
 import { ProductCard } from "@/components/site/ProductCard";
 
+const SITE_URL = "https://raevn-india.lovable.app";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "RAEVN" },
-      { name: "description", content: "RAEVN is a built for those who lead, not follow. Inspired by the intelligence, mystery, and strength of the raven." },
-      { property: "og:title", content: "RAEVN" },
-      { property: "og:description", content: "RAEVN is a built for those who lead, not follow. Inspired by the intelligence, mystery, and strength of the raven." },
+      { title: "RAEVN — Quiet Luxury Fashion" },
+      { name: "description", content: "Shop RAEVN — an Indian quiet-luxury fashion house. Cashmere overcoats, weighted knits, and tailoring cut in limited runs, made to be worn for a decade." },
+      { property: "og:title", content: "RAEVN — Quiet Luxury Fashion" },
+      { property: "og:description", content: "Shop RAEVN — an Indian quiet-luxury fashion house. Cashmere overcoats, weighted knits, and tailoring cut in limited runs, made to be worn for a decade." },
+      { property: "og:url", content: `${SITE_URL}/` },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "RAEVN",
+          url: SITE_URL,
+          description: "Indian quiet-luxury fashion house — considered, limited-run pieces made to be worn for a decade.",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Kala Ghoda",
+            addressLocality: "Mumbai",
+            postalCode: "400001",
+            addressCountry: "IN",
+          },
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer service",
+            email: "studio@raevn.com",
+            telephone: "+91-22-4000-0000",
+          },
+          sameAs: ["https://instagram.com"],
+        }),
+      },
+    ],
   }),
   component: Home,
 });
@@ -116,7 +145,7 @@ function Home() {
               transition={{ duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
               <Link to={cat.to} search={cat.search} className="group relative block aspect-[3/4] overflow-hidden">
-                <img src={cat.img} alt={cat.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105" />
+                <img src={cat.img} alt={`${cat.label} collection`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-8">
                   <div className="font-display text-3xl md:text-4xl">{cat.label}</div>
@@ -172,7 +201,7 @@ function Home() {
       <section className="relative">
         <div className="grid md:grid-cols-2">
           <div className="aspect-[4/5] md:aspect-auto">
-            <img src={hero} alt="Editorial" loading="lazy" className="h-full w-full object-cover" />
+            <img src={hero} alt="RAEVN editorial campaign" loading="lazy" className="h-full w-full object-cover" />
           </div>
           <div className="bg-card flex items-center px-8 md:px-16 py-20">
             <div className="max-w-md">
@@ -184,7 +213,7 @@ function Home() {
                 Every RAEVN garment is developed with a single question — will you still want to wear this in ten years? We make in small batches, from mills we know, with fabrics that soften with age.
               </p>
               <Link to="/about" className="mt-8 inline-flex items-center gap-2 tracked gold-underline">
-                Read more <ArrowRight className="h-3 w-3" />
+                Read our manifesto <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
           </div>
@@ -215,7 +244,7 @@ function Home() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
           {[hero, c1, c2, c3, c1, c2, c3, hero].map((src, i) => (
             <a key={i} href="https://instagram.com" target="_blank" rel="noreferrer" className="group relative aspect-square overflow-hidden">
-              <img src={src} alt="Instagram" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <img src={src} alt={`RAEVN community post ${i + 1} on Instagram`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
               <div className="absolute inset-0 bg-background/0 group-hover:bg-background/40 transition-colors" />
             </a>
           ))}

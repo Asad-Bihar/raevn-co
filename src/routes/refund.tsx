@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/refund")({
-  head: () => ({ meta: [{ title: "Refund Policy — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Refund Policy — RAEVN" },
+      { name: "description", content: "RAEVN's 14-day returns, exchanges, and damaged-in-transit process — with timelines for refund to your original payment method." },
+      { property: "og:title", content: "Refund Policy — RAEVN" },
+      { property: "og:description", content: "RAEVN 14-day returns, exchanges, and damaged-in-transit process." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/refund" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/refund" }],
+  }),
   component: Refund,
 });
 

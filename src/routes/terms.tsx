@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({ meta: [{ title: "Terms & Conditions — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Terms & Conditions — RAEVN" },
+      { name: "description", content: "The terms governing your use of the RAEVN website and purchases — orders, pricing, IP, liability, and governing law." },
+      { property: "og:title", content: "Terms & Conditions — RAEVN" },
+      { property: "og:description", content: "Terms governing your use of the RAEVN website and purchases." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/terms" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/terms" }],
+  }),
   component: Terms,
 });
 

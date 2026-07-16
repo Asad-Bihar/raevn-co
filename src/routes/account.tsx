@@ -1,7 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/account")({
-  head: () => ({ meta: [{ title: "My Account — RAEVN" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "My Account — RAEVN" },
+      { name: "description", content: "Your RAEVN account — view recent orders, saved addresses, wishlist, and RAEVN Circle membership." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/account" },
+      { name: "robots", content: "noindex" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/account" }],
+  }),
   component: Account,
 });
 

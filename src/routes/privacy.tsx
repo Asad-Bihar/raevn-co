@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "Privacy Policy — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Privacy Policy — RAEVN" },
+      { name: "description", content: "How RAEVN collects, uses, shares, and protects your personal information when you shop with us." },
+      { property: "og:title", content: "Privacy Policy — RAEVN" },
+      { property: "og:description", content: "How RAEVN collects, uses, and protects your personal information." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/privacy" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/privacy" }],
+  }),
   component: () => <Legal title="Privacy Policy" body={PRIVACY} />,
 });
 

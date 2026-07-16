@@ -4,7 +4,17 @@ import { cartKey, formatINR, useCart } from "@/lib/store";
 import { useState } from "react";
 
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Shopping Bag — RAEVN" }] }),
+  head: () => ({
+    meta: [
+      { title: "Shopping Bag — RAEVN" },
+      { name: "description", content: "Review the pieces in your RAEVN shopping bag, apply a coupon, and proceed to secure checkout with free shipping over ₹4,999." },
+      { property: "og:title", content: "Shopping Bag — RAEVN" },
+      { property: "og:description", content: "Review the pieces in your RAEVN shopping bag and proceed to secure checkout." },
+      { property: "og:url", content: "https://raevn-india.lovable.app/cart" },
+      { name: "robots", content: "noindex" },
+    ],
+    links: [{ rel: "canonical", href: "https://raevn-india.lovable.app/cart" }],
+  }),
   component: Cart,
 });
 
