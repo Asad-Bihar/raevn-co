@@ -204,9 +204,9 @@ function PDP() {
           {/* Qty */}
           <div className="mt-8 flex items-center gap-4">
             <div className="flex items-center border border-border">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3 hover:text-gold"><Minus className="h-4 w-4" /></button>
-              <span className="w-10 text-center">{qty}</span>
-              <button onClick={() => setQty((q) => q + 1)} className="p-3 hover:text-gold"><Plus className="h-4 w-4" /></button>
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity" className="p-3 hover:text-gold"><Minus className="h-4 w-4" /></button>
+              <span className="w-10 text-center" aria-live="polite">{qty}</span>
+              <button onClick={() => setQty((q) => q + 1)} aria-label="Increase quantity" className="p-3 hover:text-gold"><Plus className="h-4 w-4" /></button>
             </div>
             <button
               onClick={() => wish.toggle(product.id)}
