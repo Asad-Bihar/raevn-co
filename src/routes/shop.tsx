@@ -99,6 +99,7 @@ function Shop() {
               type="range" min={1000} max={30000} step={500}
               value={priceMax}
               onChange={(e) => setPriceMax(Number(e.target.value))}
+              aria-label={`Maximum price filter, up to ₹${priceMax.toLocaleString("en-IN")}`}
               className="w-full accent-gold"
             />
             <div className="mt-2 text-xs text-muted-foreground">Up to ₹{priceMax.toLocaleString("en-IN")}</div>
@@ -113,6 +114,7 @@ function Shop() {
               <span className="tracked text-muted-foreground">Sort</span>
               <select
                 value={sort}
+                aria-label="Sort products"
                 onChange={(e) => {
                   const v = e.target.value;
                   const url = new URL(window.location.href);

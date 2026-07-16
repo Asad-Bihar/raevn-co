@@ -18,6 +18,7 @@ export const Route = createFileRoute("/shop/$slug")({
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Not found — RAEVN" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
+    const url = `https://raevn-india.lovable.app/shop/${params.slug}`;
     return {
       meta: [
         { title: `${p.name} — RAEVN` },
@@ -26,8 +27,44 @@ export const Route = createFileRoute("/shop/$slug")({
         { property: "og:description", content: p.description },
         { property: "og:image", content: p.images[0] },
         { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
       ],
-      links: [{ rel: "canonical", href: `/shop/${params.slug}` }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: p.name,
+            image: p.images,
+            description: p.description,
+            sku: p.id,
+            brand: { "@type": "Brand", name: "RAEVN" },
+            category: p.category,
+            offers: {
+              "@type": "Offer",
+              url,
+              priceCurrency: "INR",
+              price: p.price,
+              availability: "https://schema.org/InStock",
+              itemCondition: "https://schema.org/NewCondition",
+            },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://raevn-india.lovable.app/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "https://raevn-india.lovable.app/shop" },
+              { "@type": "ListItem", position: 3, name: p.name, item: url },
+            ],
+          }),
+        },
+      ],
     };
   },
   notFoundComponent: () => (
