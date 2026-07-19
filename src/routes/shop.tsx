@@ -42,10 +42,11 @@ export const Route = createFileRoute("/shop")({
 function Shop() {
   const { c, sort = "new" } = Route.useSearch();
   const [priceMax, setPriceMax] = useState(30000);
+  const { data: products } = useSuspenseQuery(productsQueryOptions);
 
   const active = CATEGORIES.find((cat) => cat.slug === c);
   const filtered = useMemo(() => {
-    let list = active ? PRODUCTS.filter(active.filter) : PRODUCTS;
+    let list = active ? products.filter(active.filter) : products;
     list = list.filter((p) => p.price <= priceMax);
     switch (sort) {
       case "price-asc": return [...list].sort((a, b) => a.price - b.price);
