@@ -2,17 +2,23 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Heart, Minus, Plus, ShieldCheck, Truck, RotateCcw } from "lucide-react";
-import { getProduct, PRODUCTS } from "@/lib/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+  productBySlugQueryOptions,
+  productsQueryOptions,
+  type Product,
+} from "@/lib/products";
 import { formatINR, useCart, useWishlist } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
 import { toast } from "sonner";
 
-import type { Product } from "@/lib/products";
-
 export const Route = createFileRoute("/shop/$slug")({
-  loader: ({ params }): { product: Product } => {
-    const product = getProduct(params.slug);
+  loader: async ({ params, context }) => {
+    const product = await context.queryClient.ensureQueryData(
+      productBySlugQueryOptions(params.slug),
+    );
     if (!product) throw notFound();
+    context.queryClient.ensureQueryData(productsQueryOptions);
     return { product };
   },
   head: ({ loaderData, params }) => {
@@ -84,26 +90,32 @@ export const Route = createFileRoute("/shop/$slug")({
 });
 
 function PDP() {
-  const { product } = Route.useLoaderData() as { product: Product };
+  const { slug } = Route.useParams();
+  const { data: product } = useSuspenseQuery(productBySlugQueryOptions(slug));
+  const { data: allProducts } = useSuspenseQuery(productsQueryOptions);
   const navigate = useNavigate();
   const [activeImg, setActiveImg] = useState(0);
-  const [size, setSize] = useState(product.sizes[0]);
-  const [color, setColor] = useState(product.colors[0].name);
+  // product is guaranteed non-null: loader throws notFound() otherwise
+  const p = product as Product;
+  const [size, setSize] = useState(p.sizes[0]);
+  const [color, setColor] = useState(p.colors[0]?.name ?? "");
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
   const addToCart = useCart((s) => s.add);
   const wish = useWishlist();
-  const wished = wish.has(product.id);
+  const wished = wish.has(p.id);
 
-  const related = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 4);
+  const related = allProducts
+    .filter((x) => x.id !== p.id && x.category === p.category)
+    .slice(0, 4);
 
   const addNow = () => {
     addToCart({
-      id: product.id, slug: product.slug, name: product.name,
-      price: product.price, image: product.images[0],
+      id: p.id, slug: p.slug, name: p.name,
+      price: p.price, image: p.images[0],
       size, color, qty,
     });
-    toast.success("Added to bag", { description: `${product.name} · ${size} · ${color}` });
+    toast.success("Added to bag", { description: `${p.name} · ${size} · ${color}` });
   };
 
   return (
@@ -111,7 +123,7 @@ function PDP() {
       <div className="container-luxe pt-6 text-xs text-muted-foreground">
         <Link to="/" className="hover:text-gold">Home</Link> <span className="px-2">/</span>
         <Link to="/shop" className="hover:text-gold">Shop</Link> <span className="px-2">/</span>
-        <span className="text-foreground">{product.name}</span>
+        <span className="text-foreground">{p.name}</span>
       </div>
 
       <div className="container-luxe py-8 grid lg:grid-cols-[1.15fr_1fr] gap-10 lg:gap-20">
@@ -123,8 +135,8 @@ function PDP() {
           >
             <motion.img
               key={activeImg}
-              src={product.images[activeImg]}
-              alt={product.name}
+              src={p.images[activeImg]}
+              alt={p.name}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4 }}
@@ -132,7 +144,7 @@ function PDP() {
             />
           </div>
           <div className="mt-4 grid grid-cols-4 gap-3">
-            {product.images.map((src, i) => (
+            {p.images.map((src, i) => (
               <button
                 key={i}
                 onClick={() => setActiveImg(i)}
@@ -148,15 +160,15 @@ function PDP() {
 
         {/* Info */}
         <div className="lg:sticky lg:top-28 self-start">
-          <div className="tracked text-gold mb-3">{product.category}</div>
-          <h1 className="font-display text-4xl md:text-5xl leading-tight">{product.name}</h1>
+          <div className="tracked text-gold mb-3">{p.category}</div>
+          <h1 className="font-display text-4xl md:text-5xl leading-tight">{p.name}</h1>
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-2xl">{formatINR(product.price)}</span>
-            {product.compareAt && (
-              <span className="text-muted-foreground line-through">{formatINR(product.compareAt)}</span>
+            <span className="text-2xl">{formatINR(p.price)}</span>
+            {p.compareAt && (
+              <span className="text-muted-foreground line-through">{formatINR(p.compareAt)}</span>
             )}
           </div>
-          <p className="mt-6 text-muted-foreground leading-relaxed">{product.description}</p>
+          <p className="mt-6 text-muted-foreground leading-relaxed">{p.description}</p>
 
           {/* Color */}
           <div className="mt-8">
@@ -164,7 +176,7 @@ function PDP() {
               <span className="tracked text-foreground/70">Color · {color}</span>
             </div>
             <div className="flex gap-3">
-              {product.colors.map((c) => (
+              {p.colors.map((c) => (
                 <button
                   key={c.name}
                   onClick={() => setColor(c.name)}
@@ -185,7 +197,7 @@ function PDP() {
               <button className="text-xs text-gold gold-underline">Size Chart</button>
             </div>
             <div className="grid grid-cols-5 gap-2">
-              {product.sizes.map((s) => (
+              {p.sizes.map((s) => (
                 <button
                   key={s}
                   onClick={() => setSize(s)}
@@ -209,7 +221,7 @@ function PDP() {
               <button onClick={() => setQty((q) => q + 1)} aria-label="Increase quantity" className="p-3 hover:text-gold"><Plus className="h-4 w-4" /></button>
             </div>
             <button
-              onClick={() => wish.toggle(product.id)}
+              onClick={() => wish.toggle(p.id)}
               className="p-3 border border-border hover:border-gold transition"
               aria-label="Wishlist"
             >
@@ -244,11 +256,11 @@ function PDP() {
           <dl className="mt-8 space-y-4 text-sm">
             <div>
               <dt className="tracked text-foreground/70">Fabric</dt>
-              <dd className="text-muted-foreground mt-1">{product.fabric}</dd>
+              <dd className="text-muted-foreground mt-1">{p.fabric}</dd>
             </div>
             <div>
               <dt className="tracked text-foreground/70">Care</dt>
-              <dd className="text-muted-foreground mt-1">{product.care}</dd>
+              <dd className="text-muted-foreground mt-1">{p.care}</dd>
             </div>
             <div>
               <dt className="tracked text-foreground/70">Delivery</dt>
@@ -263,7 +275,7 @@ function PDP() {
         <section className="container-luxe py-24">
           <h2 className="font-display text-3xl md:text-4xl mb-10">You may also like</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {related.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+            {related.map((rp, i) => <ProductCard key={rp.id} product={rp} index={i} />)}
           </div>
         </section>
       )}

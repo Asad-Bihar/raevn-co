@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { CATEGORIES, productsQueryOptions } from "@/lib/products";
 import { ProductCard } from "@/components/site/ProductCard";
 import { z } from "zod";
 
@@ -11,6 +12,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (s) => searchSchema.parse(s),
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
       { title: "Shop — RAEVN" },
@@ -40,10 +42,11 @@ export const Route = createFileRoute("/shop")({
 function Shop() {
   const { c, sort = "new" } = Route.useSearch();
   const [priceMax, setPriceMax] = useState(30000);
+  const { data: products } = useSuspenseQuery(productsQueryOptions);
 
   const active = CATEGORIES.find((cat) => cat.slug === c);
   const filtered = useMemo(() => {
-    let list = active ? PRODUCTS.filter(active.filter) : PRODUCTS;
+    let list = active ? products.filter(active.filter) : products;
     list = list.filter((p) => p.price <= priceMax);
     switch (sort) {
       case "price-asc": return [...list].sort((a, b) => a.price - b.price);

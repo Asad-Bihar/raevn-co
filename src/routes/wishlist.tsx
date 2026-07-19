@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PRODUCTS } from "@/lib/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { productsQueryOptions } from "@/lib/products";
 import { useWishlist } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
 
@@ -19,7 +20,8 @@ export const Route = createFileRoute("/wishlist")({
 
 function Wishlist() {
   const ids = useWishlist((s) => s.ids);
-  const items = PRODUCTS.filter((p) => ids.includes(p.id));
+  const { data: products } = useSuspenseQuery(productsQueryOptions);
+  const items = products.filter((p) => ids.includes(p.id));
 
   return (
     <div className="container-luxe py-16">

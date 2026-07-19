@@ -1,7 +1,4 @@
-import hero from "@/assets/hero.jpg";
-import c1 from "@/assets/collection-1.jpg";
-import c2 from "@/assets/collection-2.jpg";
-import c3 from "@/assets/collection-3.jpg";
+import { supabase } from "@/integrations/supabase/client";
 
 export type Product = {
   id: string;
@@ -10,132 +7,104 @@ export type Product = {
   price: number;
   compareAt?: number;
   images: string[];
-  category: "hoodies" | "tshirts" | "cargo" | "oversized" | "accessories";
+  category: string;
   gender: "men" | "women" | "unisex";
   colors: { name: string; hex: string }[];
   sizes: string[];
   isNew?: boolean;
   isSale?: boolean;
   isBestseller?: boolean;
+  featured?: boolean;
+  stock: number;
   fabric: string;
   care: string;
   description: string;
 };
 
-const gallery = [hero, c1, c2, c3];
+type ProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  price: number | string;
+  compare_at_price: number | string | null;
+  category: string;
+  gender: string;
+  images: string[];
+  sizes: string[];
+  colors: unknown;
+  stock: number;
+  featured: boolean;
+  is_new: boolean;
+  is_sale: boolean;
+  is_bestseller: boolean;
+  fabric: string | null;
+  care: string | null;
+  active: boolean;
+};
 
-export const PRODUCTS: Product[] = [
-  {
-    id: "p01", slug: "eclipse-oversized-hoodie",
-    name: "Eclipse Oversized Hoodie",
-    price: 4890, compareAt: 6200,
-    images: [c2, hero, c1],
-    category: "hoodies", gender: "unisex",
-    colors: [{ name: "Onyx", hex: "#0b0b0b" }, { name: "Cream", hex: "#efe7d6" }],
-    sizes: ["S", "M", "L", "XL"],
-    isNew: true, isBestseller: true, isSale: true,
-    fabric: "480 GSM brushed loopback cotton",
-    care: "Cold machine wash. Do not tumble dry. Iron inside out.",
-    description: "A weighted, boxed-shoulder hoodie cut from heavyweight loopback cotton. Dropped shoulders, ribbed cuffs, and a soft brushed interior for a considered everyday silhouette.",
-  },
-  {
-    id: "p02", slug: "atelier-cashmere-coat",
-    name: "Atelier Cashmere Coat",
-    price: 24900,
-    images: [hero, c1, c3],
-    category: "oversized", gender: "women",
-    colors: [{ name: "Cream", hex: "#efe7d6" }, { name: "Camel", hex: "#a68b5b" }],
-    sizes: ["XS", "S", "M", "L"],
-    isNew: true,
-    fabric: "90% wool, 10% cashmere",
-    care: "Dry clean only.",
-    description: "A tailored longline overcoat in a wool-cashmere blend. Notched lapel, single-button closure, dropped shoulder, and a fluid A-line drape.",
-  },
-  {
-    id: "p03", slug: "monolith-cargo-trouser",
-    name: "Monolith Cargo Trouser",
-    price: 5490,
-    images: [c3, c1, hero],
-    category: "cargo", gender: "unisex",
-    colors: [{ name: "Sand", hex: "#c9b48a" }, { name: "Onyx", hex: "#0b0b0b" }],
-    sizes: ["28", "30", "32", "34", "36"],
-    isBestseller: true,
-    fabric: "Heavyweight ripstop cotton",
-    care: "Machine wash cold. Line dry.",
-    description: "Utility silhouette reworked. Bellow pockets, articulated knee, and a tapered leg finished with a raw hem.",
-  },
-  {
-    id: "p04", slug: "aurum-ribbed-tee",
-    name: "Aurum Ribbed Tee",
-    price: 2290,
-    images: [c1, c3, hero],
-    category: "tshirts", gender: "women",
-    colors: [{ name: "Cream", hex: "#efe7d6" }, { name: "Bone", hex: "#dfd6c1" }],
-    sizes: ["XS", "S", "M", "L"],
-    isNew: true,
-    fabric: "Rib-knit modal cotton",
-    care: "Cold wash inside out. Reshape and lay flat.",
-    description: "A second-skin ribbed tank with a scooped neckline and elongated hem. Made to layer.",
-  },
-  {
-    id: "p05", slug: "noir-crewneck",
-    name: "Noir Heavyweight Crewneck",
-    price: 4290,
-    images: [c2, hero, c3],
-    category: "hoodies", gender: "men",
-    colors: [{ name: "Onyx", hex: "#0b0b0b" }],
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    isBestseller: true,
-    fabric: "440 GSM garment-dyed fleece",
-    care: "Cold machine wash.",
-    description: "The house crewneck. Boxy body, dropped shoulder, garment-dyed for a lived-in hand.",
-  },
-  {
-    id: "p06", slug: "gilded-chain-necklace",
-    name: "Gilded Chain Necklace",
-    price: 3490,
-    images: [c2, hero, c1],
-    category: "accessories", gender: "unisex",
-    colors: [{ name: "Gold", hex: "#c9a25a" }],
-    sizes: ["One size"],
-    isNew: true,
-    fabric: "18k gold-plated brass",
-    care: "Store away from moisture. Wipe with a soft cloth.",
-    description: "A weighted curb chain finished in 18k gold plating. Signature RAEVN clasp.",
-  },
-  {
-    id: "p07", slug: "silhouette-wide-leg",
-    name: "Silhouette Wide-Leg Trouser",
-    price: 6890,
-    images: [hero, c1, c3],
-    category: "oversized", gender: "women",
-    colors: [{ name: "Onyx", hex: "#0b0b0b" }],
-    sizes: ["XS", "S", "M", "L"],
-    fabric: "Wool suiting",
-    care: "Dry clean recommended.",
-    description: "High-rise tailored trouser with a fluid wide leg and a clean, unbroken hem.",
-  },
-  {
-    id: "p08", slug: "prism-boxy-tee",
-    name: "Prism Boxy Tee",
-    price: 1990, compareAt: 2690,
-    images: [c1, c2, c3],
-    category: "tshirts", gender: "unisex",
-    colors: [{ name: "Cream", hex: "#efe7d6" }, { name: "Onyx", hex: "#0b0b0b" }, { name: "Sand", hex: "#c9b48a" }],
-    sizes: ["S", "M", "L", "XL"],
-    isSale: true,
-    fabric: "220 GSM combed cotton",
-    care: "Machine wash cold.",
-    description: "A boxy, mid-weight tee with a slightly dropped shoulder and clean neckline.",
-  },
-];
+function mapRow(r: ProductRow): Product {
+  const colors = Array.isArray(r.colors)
+    ? (r.colors as Array<{ name: string; hex: string }>)
+    : [];
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    description: r.description ?? "",
+    price: Number(r.price),
+    compareAt: r.compare_at_price != null ? Number(r.compare_at_price) : undefined,
+    category: r.category,
+    gender: (r.gender as Product["gender"]) ?? "unisex",
+    images: r.images ?? [],
+    sizes: r.sizes ?? [],
+    colors,
+    stock: r.stock,
+    featured: r.featured,
+    isNew: r.is_new,
+    isSale: r.is_sale,
+    isBestseller: r.is_bestseller,
+    fabric: r.fabric ?? "",
+    care: r.care ?? "",
+  };
+}
 
-export function getProduct(slug: string) {
-  return PRODUCTS.find((p) => p.slug === slug);
+const SELECT =
+  "id,slug,name,description,price,compare_at_price,category,gender,images,sizes,colors,stock,featured,is_new,is_sale,is_bestseller,fabric,care,active";
+
+export async function fetchProducts(): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select(SELECT)
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as unknown as ProductRow[]).map(mapRow);
+}
+
+export async function fetchProductBySlug(slug: string): Promise<Product | null> {
+  const { data, error } = await supabase
+    .from("products")
+    .select(SELECT)
+    .eq("slug", slug)
+    .eq("active", true)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? mapRow(data as unknown as ProductRow) : null;
+}
+
+export async function fetchProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from("products")
+    .select(SELECT)
+    .in("id", ids);
+  if (error) throw error;
+  return (data as unknown as ProductRow[]).map(mapRow);
 }
 
 export const CATEGORIES = [
-  { slug: "new", label: "New Arrivals", filter: (p: Product) => p.isNew },
+  { slug: "new", label: "New Arrivals", filter: (p: Product) => !!p.isNew },
   { slug: "men", label: "Men", filter: (p: Product) => p.gender === "men" || p.gender === "unisex" },
   { slug: "women", label: "Women", filter: (p: Product) => p.gender === "women" || p.gender === "unisex" },
   { slug: "oversized", label: "Oversized", filter: (p: Product) => p.category === "oversized" },
@@ -143,7 +112,18 @@ export const CATEGORIES = [
   { slug: "tshirts", label: "T-Shirts", filter: (p: Product) => p.category === "tshirts" },
   { slug: "cargo", label: "Cargo", filter: (p: Product) => p.category === "cargo" },
   { slug: "accessories", label: "Accessories", filter: (p: Product) => p.category === "accessories" },
-  { slug: "sale", label: "Sale", filter: (p: Product) => p.isSale },
+  { slug: "sale", label: "Sale", filter: (p: Product) => !!p.isSale },
 ] as const;
 
-export { gallery };
+import { queryOptions } from "@tanstack/react-query";
+
+export const productsQueryOptions = queryOptions({
+  queryKey: ["products"],
+  queryFn: fetchProducts,
+});
+
+export const productBySlugQueryOptions = (slug: string) =>
+  queryOptions({
+    queryKey: ["product", slug],
+    queryFn: () => fetchProductBySlug(slug),
+  });
