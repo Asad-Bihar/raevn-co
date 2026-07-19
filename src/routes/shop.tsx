@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { CATEGORIES, PRODUCTS } from "@/lib/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { CATEGORIES, productsQueryOptions } from "@/lib/products";
 import { ProductCard } from "@/components/site/ProductCard";
 import { z } from "zod";
 
@@ -11,6 +12,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (s) => searchSchema.parse(s),
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
       { title: "Shop — RAEVN" },

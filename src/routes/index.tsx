@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero.jpg";
 import c1 from "@/assets/collection-1.jpg";
 import c2 from "@/assets/collection-2.jpg";
 import c3 from "@/assets/collection-3.jpg";
-import { PRODUCTS } from "@/lib/products";
+import { productsQueryOptions } from "@/lib/products";
 import { ProductCard } from "@/components/site/ProductCard";
 
 const SITE_URL = "https://raevn-india.lovable.app";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
       { title: "RAEVN — Quiet Luxury Fashion" },
@@ -47,13 +49,23 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  errorComponent: ({ error }) => (
+    <div className="container-luxe py-32 text-center">
+      <h1 className="font-display text-3xl">Something went wrong</h1>
+      <p className="text-muted-foreground mt-2">{error.message}</p>
+    </div>
+  ),
+  notFoundComponent: () => <div className="container-luxe py-32">Not found</div>,
   component: Home,
 });
 
 function Home() {
-  const featured = PRODUCTS.slice(0, 4);
-  const trending = PRODUCTS.slice(2, 6);
-  const bestsellers = PRODUCTS.filter((p) => p.isBestseller);
+  const { data: products } = useSuspenseQuery(productsQueryOptions);
+  const featured = products.filter((p) => p.featured).slice(0, 4);
+  const featuredList = featured.length > 0 ? featured : products.slice(0, 4);
+  const trending = products.slice(2, 6);
+  const bestsellers = products.filter((p) => p.isBestseller);
+  const saleItems = products.filter((p) => p.isSale).slice(0, 2);
 
   return (
     <div>
@@ -123,7 +135,7 @@ function Home() {
           </Link>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
-          {featured.map((p, i) => (
+          {featuredList.map((p, i) => (
             <ProductCard key={p.id} product={p} index={i} />
           ))}
         </div>
@@ -175,7 +187,7 @@ function Home() {
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            {PRODUCTS.filter((p) => p.isSale).slice(0, 2).map((p, i) => (
+            {saleItems.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>

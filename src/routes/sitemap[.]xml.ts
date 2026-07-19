@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { PRODUCTS, CATEGORIES } from "@/lib/products";
+import { CATEGORIES, fetchProducts } from "@/lib/products";
 
 const BASE_URL = "https://raevn-india.lovable.app";
 
@@ -13,7 +13,8 @@ interface SitemapEntry {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: () => {
+      GET: async () => {
+        const products = await fetchProducts().catch(() => []);
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           { path: "/shop", changefreq: "daily", priority: "0.9" },
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             changefreq: "weekly" as const,
             priority: "0.7",
           })),
-          ...PRODUCTS.map((p) => ({
+          ...products.map((p) => ({
             path: `/shop/${p.slug}`,
             changefreq: "weekly" as const,
             priority: "0.8",

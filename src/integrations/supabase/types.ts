@@ -193,14 +193,20 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          care: string | null
           category: string
-          colors: string[]
+          colors: Json
           compare_at_price: number | null
           created_at: string
           description: string | null
+          fabric: string | null
           featured: boolean
+          gender: string
           id: string
           images: string[]
+          is_bestseller: boolean
+          is_new: boolean
+          is_sale: boolean
           name: string
           price: number
           sizes: string[]
@@ -210,14 +216,20 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          care?: string | null
           category: string
-          colors?: string[]
+          colors?: Json
           compare_at_price?: number | null
           created_at?: string
           description?: string | null
+          fabric?: string | null
           featured?: boolean
+          gender?: string
           id?: string
           images?: string[]
+          is_bestseller?: boolean
+          is_new?: boolean
+          is_sale?: boolean
           name: string
           price: number
           sizes?: string[]
@@ -227,14 +239,20 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          care?: string | null
           category?: string
-          colors?: string[]
+          colors?: Json
           compare_at_price?: number | null
           created_at?: string
           description?: string | null
+          fabric?: string | null
           featured?: boolean
+          gender?: string
           id?: string
           images?: string[]
+          is_bestseller?: boolean
+          is_new?: boolean
+          is_sale?: boolean
           name?: string
           price?: number
           sizes?: string[]
