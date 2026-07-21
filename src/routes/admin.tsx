@@ -16,6 +16,17 @@ export const Route = createFileRoute("/admin")({
   component: AdminLayout,
 });
 
+const NAV = [
+  { to: "/admin", label: "Overview", exact: true },
+  { to: "/admin/products", label: "Products" },
+  { to: "/admin/orders", label: "Orders" },
+  { to: "/admin/customers", label: "Customers" },
+  { to: "/admin/inventory", label: "Inventory" },
+  { to: "/admin/collections", label: "Collections" },
+  { to: "/admin/analytics", label: "Analytics" },
+  { to: "/admin/settings", label: "Settings" },
+] as const;
+
 function AdminLayout() {
   const [sessionState, setSessionState] = useState<"loading" | "signed-in" | "signed-out">("loading");
   const fetchStatus = useServerFn(getMyAdminStatus);
@@ -44,24 +55,30 @@ function AdminLayout() {
       </div>
     );
   }
-
-  if (sessionState === "signed-out") {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (isError || !data?.isAdmin) {
-    return <Navigate to="/403" replace />;
-  }
+  if (sessionState === "signed-out") return <Navigate to="/login" replace />;
+  if (isError || !data?.isAdmin) return <Navigate to="/403" replace />;
 
   return (
-    <div className="container-luxe py-12 grid lg:grid-cols-[220px_1fr] gap-10">
-      <aside className="space-y-2 text-sm">
-        <div className="tracked text-foreground/60 mb-3">Atelier</div>
-        <Link to="/admin" className="block hover:text-gold [&.active]:text-gold" activeOptions={{ exact: true }}>
-          Dashboard
-        </Link>
+    <div className="container-luxe py-10 grid lg:grid-cols-[220px_1fr] gap-10">
+      <aside className="space-y-1 text-sm lg:sticky lg:top-24 lg:self-start">
+        <div className="tracked text-foreground/60 mb-4">RAEVN Atelier</div>
+        {NAV.map((n) => (
+          <Link
+            key={n.to}
+            to={n.to}
+            activeOptions={"exact" in n && n.exact ? { exact: true } : undefined}
+            className="block py-1.5 text-foreground/70 hover:text-gold [&.active]:text-gold [&.active]:font-medium"
+          >
+            {n.label}
+          </Link>
+        ))}
+        <div className="pt-6 mt-6 border-t border-border">
+          <Link to="/" className="block py-1.5 text-foreground/50 hover:text-gold text-xs tracked">
+            ← Back to Store
+          </Link>
+        </div>
       </aside>
-      <div>
+      <div className="min-w-0">
         <Outlet />
       </div>
     </div>
