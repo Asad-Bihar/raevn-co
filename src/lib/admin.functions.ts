@@ -169,7 +169,7 @@ export const listCustomers = createServerFn({ method: "GET" })
 
     const { data: profiles, error: pErr } = await supabaseAdmin
       .from("profiles")
-      .select("id, display_name, avatar_url, created_at")
+      .select("id, display_name, phone, created_at")
       .order("created_at", { ascending: false });
     if (pErr) throw new Error(pErr.message);
 
