@@ -148,7 +148,7 @@ export const getAdminOrder = createServerFn({ method: "GET" })
 
 export const updateOrderStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; status: string }) => d)
+  .inputValidator((d: { id: string; status: "pending" | "paid" | "shipped" | "delivered" | "cancelled" | "refunded" }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase
