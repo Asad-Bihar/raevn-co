@@ -28,7 +28,7 @@ function Account() {
         ))}
       </aside>
       <div>
-        <h1 className="font-display text-4xl md:text-5xl mb-2">Good evening, Ananya.</h1>
+        <h1 className="font-display text-4xl md:text-5xl mb-2">Good evening, Sharib.</h1>
         <p className="text-muted-foreground mb-12">A summary of your account.</p>
 
         <section className="mb-12">
@@ -52,7 +52,7 @@ function Account() {
           <div className="border border-border p-6">
             <h3 className="tracked text-foreground/70 mb-3">Default Address</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Ananya Sharma<br />
+              Sharib Khan<br />
               12 Peddar Road, Malabar Hill<br />
               Mumbai, MH 400026<br />
               India
