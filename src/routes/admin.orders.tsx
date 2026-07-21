@@ -99,7 +99,7 @@ function AdminOrders() {
                 <div>
                   <div className="tracked text-xs text-foreground/60">Order</div>
                   <div className="font-medium">{detailQ.data.order?.order_number}</div>
-                  <div className="text-xs text-muted-foreground">{new Date(detailQ.data.order?.created_at).toLocaleString()}</div>
+                  <div className="text-xs text-muted-foreground">{detailQ.data.order?.created_at ? new Date(detailQ.data.order.created_at).toLocaleString() : ""}</div>
                 </div>
                 <div>
                   <div className="tracked text-xs text-foreground/60 mb-1">Ship to</div>
