@@ -66,7 +66,7 @@ function AdminLayout() {
           <Link
             key={n.to}
             to={n.to}
-            activeOptions={n.exact ? { exact: true } : undefined}
+            activeOptions={"exact" in n && n.exact ? { exact: true } : undefined}
             className="block py-1.5 text-foreground/70 hover:text-gold [&.active]:text-gold [&.active]:font-medium"
           >
             {n.label}
