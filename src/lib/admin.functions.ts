@@ -208,7 +208,7 @@ export const listCustomers = createServerFn({ method: "GET" })
       return {
         id: p.id,
         display_name: p.display_name,
-        avatar_url: p.avatar_url,
+        phone: p.phone,
         created_at: p.created_at,
         email: emailMap.get(p.id) ?? s?.email ?? null,
         order_count: s?.count ?? 0,
