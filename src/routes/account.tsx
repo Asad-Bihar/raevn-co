@@ -28,7 +28,7 @@ function Account() {
         ))}
       </aside>
       <div>
-        <h1 className="font-display text-4xl md:text-5xl mb-2">Good evening, Ananya.</h1>
+        <h1 className="font-display text-4xl md:text-5xl mb-2">Good evening, Sharib.</h1>
         <p className="text-muted-foreground mb-12">A summary of your account.</p>
 
         <section className="mb-12">
