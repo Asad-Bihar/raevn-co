@@ -29,7 +29,7 @@ function Register() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -39,14 +39,23 @@ function Register() {
     });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created", { description: "Check your inbox to confirm your email." });
-    navigate({ to: "/account" });
+    toast.success("Account created", { description: "Welcome to RAEVN." });
+    // If a session was created (auto-confirm), route by role; otherwise send to login
+    if (data.session) {
+      const { data: role } = await supabase.from("user_roles").select("role").eq("role", "admin").maybeSingle();
+      navigate({ to: role ? "/admin" : "/account" });
+    } else {
+      navigate({ to: "/login" });
+    }
   }
 
   async function handleGoogle() {
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) toast.error(result.error.message);
-    else if (!result.redirected) navigate({ to: "/account" });
+    else if (!result.redirected) {
+      const { data: role } = await supabase.from("user_roles").select("role").eq("role", "admin").maybeSingle();
+      navigate({ to: role ? "/admin" : "/account" });
+    }
   }
 
   return (
