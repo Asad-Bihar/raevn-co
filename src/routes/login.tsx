@@ -18,6 +18,11 @@ export const Route = createFileRoute("/login")({
   component: Login,
 });
 
+async function routeByRole(navigate: (opts: any) => void) {
+  const { data } = await supabase.from("user_roles").select("role").eq("role", "admin").maybeSingle();
+  navigate({ to: data ? "/admin" : "/account" });
+}
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,13 +36,13 @@ function Login() {
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Welcome back");
-    navigate({ to: "/account" });
+    await routeByRole(navigate);
   }
 
   async function handleGoogle() {
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) toast.error(result.error.message);
-    else if (!result.redirected) navigate({ to: "/account" });
+    else if (!result.redirected) await routeByRole(navigate);
   }
 
   return (
@@ -47,6 +52,9 @@ function Login() {
       <form className="space-y-4" onSubmit={handleSubmit}>
         <input required type="email" aria-label="Email address" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-transparent border border-border px-4 py-4 focus:border-gold outline-none" />
         <input required type="password" aria-label="Password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent border border-border px-4 py-4 focus:border-gold outline-none" />
+        <div className="flex justify-end -mt-1">
+          <Link to="/forgot-password" className="text-xs text-muted-foreground hover:text-gold tracked">Forgot password?</Link>
+        </div>
         <button disabled={loading} className="w-full bg-foreground text-background py-4 tracked hover:bg-gold hover:text-gold-foreground transition disabled:opacity-60">
           {loading ? "Signing in…" : "Sign in"}
         </button>

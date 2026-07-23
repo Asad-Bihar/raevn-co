@@ -3,6 +3,7 @@ import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useCart, useWishlist } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/shop", label: "Shop", search: {} },
@@ -18,6 +19,7 @@ const NAV = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const cartCount = useCart((s) => s.items.reduce((n, i) => n + i.qty, 0));
   const wishCount = useWishlist((s) => s.ids.length);
 
@@ -26,6 +28,12 @@ export function Header() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   return (
@@ -72,10 +80,16 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1 md:gap-3">
+            {!signedIn && (
+              <div className="hidden md:flex items-center gap-4 text-xs tracked mr-2">
+                <Link to="/login" className="text-foreground/80 hover:text-gold">Sign in</Link>
+                <Link to="/register" className="text-gold gold-underline">Join</Link>
+              </div>
+            )}
             <button aria-label="Search" className="p-2 hover:text-gold transition-colors">
               <Search className="h-4.5 w-4.5" />
             </button>
-            <Link to="/account" aria-label="Account" className="p-2 hover:text-gold transition-colors hidden sm:inline-flex">
+            <Link to={signedIn ? "/account" : "/login"} aria-label="Account" className="p-2 hover:text-gold transition-colors hidden sm:inline-flex">
               <User className="h-4.5 w-4.5" />
             </Link>
             <Link to="/wishlist" aria-label="Wishlist" className="p-2 hover:text-gold transition-colors relative">
@@ -134,7 +148,14 @@ export function Header() {
                 ))}
               </nav>
               <div className="mt-auto flex flex-col gap-3 text-xs tracked text-muted-foreground">
-                <Link to="/account" onClick={() => setOpen(false)}>Account</Link>
+                {signedIn ? (
+                  <Link to="/account" onClick={() => setOpen(false)}>Account</Link>
+                ) : (
+                  <>
+                    <Link to="/login" onClick={() => setOpen(false)} className="text-foreground">Sign in</Link>
+                    <Link to="/register" onClick={() => setOpen(false)} className="text-gold">Create account</Link>
+                  </>
+                )}
                 <Link to="/wishlist" onClick={() => setOpen(false)}>Wishlist</Link>
                 <Link to="/cart" onClick={() => setOpen(false)}>Cart</Link>
               </div>
