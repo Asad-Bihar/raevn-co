@@ -1,6 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/account")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "My Account — RAEVN" },
@@ -19,15 +23,49 @@ const ORDERS = [
 ];
 
 function Account() {
+  const [sessionState, setSessionState] = useState<"loading" | "signed-in" | "signed-out">("loading");
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setSessionState(data.user ? "signed-in" : "signed-out");
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setSessionState(session ? "signed-in" : "signed-out");
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/", replace: true });
+  }
+
+  if (sessionState === "loading") {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="tracked text-muted-foreground text-sm">Loading your account…</p>
+      </div>
+    );
+  }
+  if (sessionState === "signed-out") return <Navigate to="/login" replace />;
+
   return (
     <div className="container-luxe py-16 grid lg:grid-cols-[240px_1fr] gap-12">
       <aside className="space-y-3 text-sm">
         <div className="tracked text-foreground/60 mb-3">Account</div>
-        {["Overview", "Orders", "Addresses", "Wishlist", "Sign out"].map((n) => (
+        {["Overview", "Orders", "Addresses", "Wishlist"].map((n) => (
           <div key={n} className="hover:text-gold cursor-pointer">{n}</div>
         ))}
+        <button type="button" onClick={handleSignOut} className="block text-left hover:text-gold cursor-pointer">
+          Sign out
+        </button>
       </aside>
       <div>
+
         <h1 className="font-display text-4xl md:text-5xl mb-2">Good evening, Sharib.</h1>
         <p className="text-muted-foreground mb-12">A summary of your account.</p>
 
