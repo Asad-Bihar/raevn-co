@@ -210,7 +210,17 @@ function AvatarBlock({ avatarPath, name, onChanged }: { avatarPath: string | nul
 
 /* ---------------- Overview ---------------- */
 
-function Overview({ data, onTab }: { data: NonNullable<ReturnType<typeof useAccountShape>>; onTab: (t: Tab) => void }) {
+type AccountData = {
+  userId: string;
+  email: string | null;
+  orders: { id: string; order_number: string; status: string; total: number; created_at: string }[];
+  addresses: unknown[];
+  wishlist: { id: string; product_id: string; products: { id: string; slug: string; name: string; price: number; images: string[] } | null }[];
+  lifetimeSpend: number;
+};
+
+function Overview({ data, onTab }: { data: AccountData; onTab: (t: Tab) => void }) {
+
   const recent = data.orders.slice(0, 3);
   const defaultAddress = (data.addresses as AddressRow[]).find((a) => a.is_default) ?? (data.addresses as AddressRow[])[0];
 
