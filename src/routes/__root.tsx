@@ -115,13 +115,18 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
+    void import("@/lib/store").then((m) => m.syncWishlistWithDb());
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      if (event !== "SIGNED_OUT") {
+        queryClient.invalidateQueries();
+        void import("@/lib/store").then((m) => m.syncWishlistWithDb());
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, [router, queryClient]);
+
 
   return (
     <QueryClientProvider client={queryClient}>
