@@ -64,13 +64,14 @@ export const updateMyProfile = createServerFn({ method: "POST" })
     const last = data.last_name?.trim() || null;
     const displayName = [first, last].filter(Boolean).join(" ") || null;
 
-    const patch: Record<string, string | null> = {
+    const patch = {
       first_name: first,
       last_name: last,
       phone: data.phone?.trim() || null,
+      ...(displayName ? { display_name: displayName } : {}),
+      ...(data.avatar_url !== undefined ? { avatar_url: data.avatar_url?.trim() || null } : {}),
     };
-    if (displayName) patch["display_name"] = displayName;
-    if (data.avatar_url !== undefined) patch["avatar_url"] = data.avatar_url?.trim() || null;
+
 
     const { data: row, error } = await context.supabase
       .from("profiles")
