@@ -269,16 +269,8 @@ function Overview({ data, onTab }: { data: NonNullable<ReturnType<typeof useAcco
   );
 }
 
-// Type helper for the account payload shape.
-declare function useAccountShape(): {
-  userId: string;
-  email: string | null;
-  profile: unknown;
-  orders: { id: string; order_number: string; status: string; total: number; payment_method: string; created_at: string }[];
-  addresses: unknown[];
-  wishlist: { id: string; product_id: string; products: { id: string; slug: string; name: string; price: number; images: string[] } | null }[];
-  lifetimeSpend: number;
-};
+
+
 
 /* ---------------- Orders ---------------- */
 
