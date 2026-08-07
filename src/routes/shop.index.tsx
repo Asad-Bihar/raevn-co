@@ -147,7 +147,10 @@ function SortSelect({ value }: { value: string }) {
       aria-label="Sort products"
       onChange={(e) =>
         navigate({
-          search: (prev) => ({ ...prev, sort: e.target.value as "new" | "popular" | "price-asc" | "price-desc" }),
+          search: (prev: Record<string, unknown>) => ({
+            ...prev,
+            sort: e.target.value as "new" | "popular" | "price-asc" | "price-desc",
+          }),
         })
       }
       className="bg-transparent border border-border px-3 py-2 focus:border-gold outline-none"

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/shop/$slug")({
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Not found — RAEVN" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
-    const url = `https://raevn-india.lovable.app/shop/${params.slug}`;
+    const url = `https://raevn-co.lovable.app/shop/${params.slug}`;
     return {
       meta: [
         { title: `${p.name} — RAEVN` },
@@ -33,6 +33,8 @@ export const Route = createFileRoute("/shop/$slug")({
         { property: "og:description", content: p.description },
         { property: "og:image", content: p.images[0] },
         { property: "og:type", content: "product" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: p.images[0] },
         { property: "og:url", content: url },
       ],
       links: [{ rel: "canonical", href: url }],
@@ -53,7 +55,7 @@ export const Route = createFileRoute("/shop/$slug")({
               url,
               priceCurrency: "INR",
               price: p.price,
-              availability: "https://schema.org/InStock",
+              availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
               itemCondition: "https://schema.org/NewCondition",
             },
           }),
@@ -64,8 +66,8 @@ export const Route = createFileRoute("/shop/$slug")({
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: "https://raevn-india.lovable.app/" },
-              { "@type": "ListItem", position: 2, name: "Shop", item: "https://raevn-india.lovable.app/shop" },
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://raevn-co.lovable.app/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "https://raevn-co.lovable.app/shop" },
               { "@type": "ListItem", position: 3, name: p.name, item: url },
             ],
           }),
@@ -170,6 +172,16 @@ function PDP() {
           </div>
           <p className="mt-6 text-muted-foreground leading-relaxed">{p.description}</p>
 
+          <div className="mt-4 text-xs tracked">
+            {p.stock > 0 ? (
+              <span className="text-gold">
+                In stock{p.stock <= 5 ? ` · only ${p.stock} left` : ""}
+              </span>
+            ) : (
+              <span className="text-muted-foreground">Out of stock</span>
+            )}
+          </div>
+
           {/* Color */}
           <div className="mt-8">
             <div className="flex items-center justify-between mb-3">
@@ -233,13 +245,15 @@ function PDP() {
           <div className="mt-6 grid gap-3">
             <button
               onClick={addNow}
-              className="w-full bg-foreground text-background py-4 tracked hover:bg-gold hover:text-gold-foreground transition-colors"
+              disabled={p.stock <= 0}
+              className="w-full bg-foreground text-background py-4 tracked hover:bg-gold hover:text-gold-foreground transition-colors disabled:opacity-50 disabled:pointer-events-none"
             >
-              Add to Bag
+              {p.stock > 0 ? "Add to Bag" : "Sold Out"}
             </button>
             <button
               onClick={() => { addNow(); navigate({ to: "/checkout" }); }}
-              className="w-full border border-gold text-gold py-4 tracked hover:bg-gold hover:text-gold-foreground transition-colors"
+              disabled={p.stock <= 0}
+              className="w-full border border-gold text-gold py-4 tracked hover:bg-gold hover:text-gold-foreground transition-colors disabled:opacity-50 disabled:pointer-events-none"
             >
               Buy Now
             </button>
