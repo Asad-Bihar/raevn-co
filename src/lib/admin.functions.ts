@@ -161,9 +161,11 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((d: { id: string; status: AdminOrderStatus }) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const patch: Record<string, unknown> = { status: data.status };
-    if (data.status === "shipped") patch['shipped_at'] = new Date().toISOString();
-    if (data.status === "delivered") patch['delivered_at'] = new Date().toISOString();
+    const patch: { status: AdminOrderStatus; shipped_at?: string; delivered_at?: string } = {
+      status: data.status,
+    };
+    if (data.status === "shipped") patch.shipped_at = new Date().toISOString();
+    if (data.status === "delivered") patch.delivered_at = new Date().toISOString();
     const { error } = await context.supabase
       .from("orders")
       .update(patch)
