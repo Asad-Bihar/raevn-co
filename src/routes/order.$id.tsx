@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyOrder } from "@/lib/checkout.functions";
 import { formatINR } from "@/lib/store";
+import { OrderTimeline, ShippingDetails } from "@/components/site/OrderTimeline";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@tanstack/react-router";
 
