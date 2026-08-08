@@ -11,7 +11,9 @@ export const getAccountData = createServerFn({ method: "GET" })
       supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
       supabase
         .from("orders")
-        .select("id,order_number,status,total,payment_method,created_at")
+        .select(
+          "id,order_number,status,total,payment_method,created_at,courier_name,tracking_number,tracking_url,shipped_at,estimated_delivery_date,delivered_at",
+        )
         .eq("user_id", userId)
         .order("created_at", { ascending: false })
         .limit(25),
