@@ -35,7 +35,7 @@ function AdminOrders() {
   });
 
   const statusM = useMutation({
-    mutationFn: (v: { id: string; status: any }) => setStatus({ data: v }),
+    mutationFn: (v: { id: string; status: AdminOrderStatus }) => setStatus({ data: v }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-orders"] });
       qc.invalidateQueries({ queryKey: ["admin-order"] });
