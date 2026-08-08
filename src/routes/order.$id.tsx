@@ -113,6 +113,16 @@ function OrderConfirmation() {
           </div>
 
           <div>
+            <h3 className="font-display text-xl mb-4">Progress</h3>
+            <OrderTimeline order={order as any} />
+          </div>
+
+          <div>
+            <h3 className="font-display text-xl mb-4">Shipping</h3>
+            <ShippingDetails order={order as any} />
+          </div>
+
+          <div>
             <h3 className="font-display text-xl mb-4">Shipping to</h3>
             <address className="not-italic text-sm text-muted-foreground leading-relaxed">
               {order.ship_first_name} {order.ship_last_name}<br />
