@@ -299,13 +299,30 @@ type AccountOrder = {
 };
 
 function OrderRow({ order }: { order: AccountOrder }) {
+  const track = trackingHref(order);
   return (
-    <Link to="/order/$id" params={{ id: order.id }} className="p-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-sm hover:bg-card/60 transition-colors">
-      <div className="font-medium">{order.order_number}</div>
-      <div className="text-muted-foreground">{new Date(order.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</div>
-      <div>{formatINR(Number(order.total))}</div>
-      <div className="md:text-right"><span className="tracked text-gold text-xs capitalize">{order.status}</span></div>
-    </Link>
+    <div className="p-5 hover:bg-card/60 transition-colors">
+      <Link to="/order/$id" params={{ id: order.id }} className="grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-sm">
+        <div className="font-medium">{order.order_number}</div>
+        <div className="text-muted-foreground">{new Date(order.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</div>
+        <div>{formatINR(Number(order.total))}</div>
+        <div className="md:text-right"><span className="tracked text-gold text-xs capitalize">{order.status}</span></div>
+      </Link>
+      {(order.courier_name || order.tracking_number || order.estimated_delivery_date || order.delivered_at) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {order.courier_name ? <span>{order.courier_name}</span> : null}
+          {order.tracking_number ? <span className="break-all">AWB {order.tracking_number}</span> : null}
+          {order.delivered_at ? (
+            <span>Delivered {formatDate(order.delivered_at)}</span>
+          ) : order.estimated_delivery_date ? (
+            <span>Est. delivery {formatDate(order.estimated_delivery_date)}</span>
+          ) : null}
+          {track ? (
+            <a href={track} target="_blank" rel="noreferrer noopener" className="tracked gold-underline text-gold">Track Shipment</a>
+          ) : null}
+        </div>
+      )}
+    </div>
   );
 }
 
