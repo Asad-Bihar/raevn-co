@@ -71,7 +71,7 @@ function AdminOrders() {
                   <td className="text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</td>
                   <td>{INR.format(Number(o.total))}</td>
                   <td>
-                    <select value={o.status} onChange={(e) => statusM.mutate({ id: o.id, status: e.target.value })} className="bg-background border border-border px-2 py-1 text-xs capitalize">
+                    <select value={o.status} onChange={(e) => statusM.mutate({ id: o.id, status: e.target.value as AdminOrderStatus })} className="bg-background border border-border px-2 py-1 text-xs capitalize">
                       {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </td>
