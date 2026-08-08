@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { listAdminOrders, getAdminOrder, updateOrderStatus } from "@/lib/admin.functions";
+import { useEffect, useMemo, useState } from "react";
+import { listAdminOrders, getAdminOrder, updateOrderStatus, updateOrderShipping } from "@/lib/admin.functions";
+import type { AdminOrderStatus } from "@/lib/admin.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/orders")({
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/admin/orders")({
 });
 
 const INR = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
-const STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled", "refunded"] as const;
+const STATUSES = ["pending", "paid", "processing", "packed", "shipped", "delivered", "cancelled", "refunded"] as const;
 
 function AdminOrders() {
   const qc = useQueryClient();
