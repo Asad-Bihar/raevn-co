@@ -144,3 +144,105 @@ function Row2({ l, v, bold }: { l: string; v: string; bold?: boolean }) {
     </div>
   );
 }
+
+function toDateInput(v: string | null | undefined) {
+  if (!v) return "";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 10);
+}
+
+function ShippingEditor({ order }: { order: any }) {
+  const qc = useQueryClient();
+  const save = useServerFn(updateOrderShipping);
+  const [form, setForm] = useState({
+    courier_name: order.courier_name ?? "",
+    tracking_number: order.tracking_number ?? "",
+    tracking_url: order.tracking_url ?? "",
+    shipped_at: toDateInput(order.shipped_at),
+    estimated_delivery_date: order.estimated_delivery_date ?? "",
+    delivered_at: toDateInput(order.delivered_at),
+    admin_notes: order.admin_notes ?? "",
+  });
+
+  useEffect(() => {
+    setForm({
+      courier_name: order.courier_name ?? "",
+      tracking_number: order.tracking_number ?? "",
+      tracking_url: order.tracking_url ?? "",
+      shipped_at: toDateInput(order.shipped_at),
+      estimated_delivery_date: order.estimated_delivery_date ?? "",
+      delivered_at: toDateInput(order.delivered_at),
+      admin_notes: order.admin_notes ?? "",
+    });
+  }, [order.id, order.courier_name, order.tracking_number, order.tracking_url, order.shipped_at, order.estimated_delivery_date, order.delivered_at, order.admin_notes]);
+
+  const m = useMutation({
+    mutationFn: () =>
+      save({
+        data: {
+          id: order.id,
+          courier_name: form.courier_name,
+          tracking_number: form.tracking_number,
+          tracking_url: form.tracking_url,
+          shipped_at: form.shipped_at ? new Date(`${form.shipped_at}T00:00:00`).toISOString() : null,
+          estimated_delivery_date: form.estimated_delivery_date || null,
+          delivered_at: form.delivered_at ? new Date(`${form.delivered_at}T00:00:00`).toISOString() : null,
+          admin_notes: form.admin_notes,
+        },
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["admin-order"] });
+      toast.success("Shipping details saved");
+    },
+    onError: (e: any) => toast.error(e?.message ?? "Failed to save"),
+  });
+
+  const field = "w-full bg-background border border-border px-3 py-2 text-sm";
+
+  return (
+    <form
+      className="border-t border-border pt-6 space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        m.mutate();
+      }}
+    >
+      <div className="tracked text-xs text-foreground/60">Shipping & tracking</div>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <label className="space-y-1 block">
+          <span className="text-xs text-muted-foreground">Courier / partner</span>
+          <input className={field} value={form.courier_name} onChange={(e) => setForm({ ...form, courier_name: e.target.value })} placeholder="Bluedart, Delhivery…" />
+        </label>
+        <label className="space-y-1 block">
+          <span className="text-xs text-muted-foreground">Tracking number</span>
+          <input className={field} value={form.tracking_number} onChange={(e) => setForm({ ...form, tracking_number: e.target.value })} />
+        </label>
+        <label className="space-y-1 block sm:col-span-2">
+          <span className="text-xs text-muted-foreground">Tracking URL (optional)</span>
+          <input className={field} value={form.tracking_url} onChange={(e) => setForm({ ...form, tracking_url: e.target.value })} placeholder="https://…" />
+        </label>
+        <label className="space-y-1 block">
+          <span className="text-xs text-muted-foreground">Shipping date</span>
+          <input type="date" className={field} value={form.shipped_at} onChange={(e) => setForm({ ...form, shipped_at: e.target.value })} />
+        </label>
+        <label className="space-y-1 block">
+          <span className="text-xs text-muted-foreground">Estimated delivery</span>
+          <input type="date" className={field} value={form.estimated_delivery_date} onChange={(e) => setForm({ ...form, estimated_delivery_date: e.target.value })} />
+        </label>
+        <label className="space-y-1 block">
+          <span className="text-xs text-muted-foreground">Delivery date</span>
+          <input type="date" className={field} value={form.delivered_at} onChange={(e) => setForm({ ...form, delivered_at: e.target.value })} />
+        </label>
+      </div>
+      <label className="space-y-1 block">
+        <span className="text-xs text-muted-foreground">Internal notes (not visible to customer)</span>
+        <textarea rows={3} className={field} value={form.admin_notes} onChange={(e) => setForm({ ...form, admin_notes: e.target.value })} />
+      </label>
+      <button type="submit" disabled={m.isPending} className="tracked text-xs border border-gold text-gold px-6 py-3 hover:bg-gold hover:text-gold-foreground transition disabled:opacity-50">
+        {m.isPending ? "Saving…" : "Save shipping details"}
+      </button>
+    </form>
+  );
+}
