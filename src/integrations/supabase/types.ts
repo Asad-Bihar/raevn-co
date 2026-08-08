@@ -165,8 +165,12 @@ export type Database = {
       }
       orders: {
         Row: {
+          admin_notes: string | null
+          courier_name: string | null
           created_at: string
+          delivered_at: string | null
           email: string
+          estimated_delivery_date: string | null
           gst: number
           id: string
           notes: string | null
@@ -183,16 +187,23 @@ export type Database = {
           ship_last_name: string
           ship_pincode: string
           ship_state: string
+          shipped_at: string | null
           shipping: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number: string | null
+          tracking_url: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          admin_notes?: string | null
+          courier_name?: string | null
           created_at?: string
+          delivered_at?: string | null
           email: string
+          estimated_delivery_date?: string | null
           gst?: number
           id?: string
           notes?: string | null
@@ -209,16 +220,23 @@ export type Database = {
           ship_last_name: string
           ship_pincode: string
           ship_state: string
+          shipped_at?: string | null
           shipping?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number?: string | null
+          tracking_url?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          admin_notes?: string | null
+          courier_name?: string | null
           created_at?: string
+          delivered_at?: string | null
           email?: string
+          estimated_delivery_date?: string | null
           gst?: number
           id?: string
           notes?: string | null
@@ -235,10 +253,13 @@ export type Database = {
           ship_last_name?: string
           ship_pincode?: string
           ship_state?: string
+          shipped_at?: string | null
           shipping?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          tracking_number?: string | null
+          tracking_url?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -421,6 +442,8 @@ export type Database = {
       order_status:
         | "pending"
         | "paid"
+        | "processing"
+        | "packed"
         | "shipped"
         | "delivered"
         | "cancelled"
@@ -557,6 +580,8 @@ export const Constants = {
       order_status: [
         "pending",
         "paid",
+        "processing",
+        "packed",
         "shipped",
         "delivered",
         "cancelled",

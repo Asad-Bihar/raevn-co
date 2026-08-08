@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { formatINR } from "@/lib/store";
+import { formatDate, trackingHref } from "@/components/site/OrderTimeline";
 import {
   deleteMyAddress,
   getAccountData,
@@ -213,7 +214,7 @@ function AvatarBlock({ avatarPath, name, onChanged }: { avatarPath: string | nul
 type AccountData = {
   userId: string;
   email: string | null;
-  orders: { id: string; order_number: string; status: string; total: number; created_at: string }[];
+  orders: AccountOrder[];
   addresses: unknown[];
   wishlist: { id: string; product_id: string; products: { id: string; slug: string; name: string; price: number; images: string[] } | null }[];
   lifetimeSpend: number;
@@ -284,18 +285,49 @@ function Overview({ data, onTab }: { data: AccountData; onTab: (t: Tab) => void 
 
 /* ---------------- Orders ---------------- */
 
-function OrderRow({ order }: { order: { id: string; order_number: string; status: string; total: number; created_at: string } }) {
+type AccountOrder = {
+  id: string;
+  order_number: string;
+  status: string;
+  total: number;
+  created_at: string;
+  courier_name?: string | null;
+  tracking_number?: string | null;
+  tracking_url?: string | null;
+  shipped_at?: string | null;
+  estimated_delivery_date?: string | null;
+  delivered_at?: string | null;
+};
+
+function OrderRow({ order }: { order: AccountOrder }) {
+  const track = trackingHref(order);
   return (
-    <Link to="/order/$id" params={{ id: order.id }} className="p-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-sm hover:bg-card/60 transition-colors">
-      <div className="font-medium">{order.order_number}</div>
-      <div className="text-muted-foreground">{new Date(order.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</div>
-      <div>{formatINR(Number(order.total))}</div>
-      <div className="md:text-right"><span className="tracked text-gold text-xs capitalize">{order.status}</span></div>
-    </Link>
+    <div className="p-5 hover:bg-card/60 transition-colors">
+      <Link to="/order/$id" params={{ id: order.id }} className="grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-sm">
+        <div className="font-medium">{order.order_number}</div>
+        <div className="text-muted-foreground">{new Date(order.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</div>
+        <div>{formatINR(Number(order.total))}</div>
+        <div className="md:text-right"><span className="tracked text-gold text-xs capitalize">{order.status}</span></div>
+      </Link>
+      {(order.courier_name || order.tracking_number || order.estimated_delivery_date || order.delivered_at) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {order.courier_name ? <span>{order.courier_name}</span> : null}
+          {order.tracking_number ? <span className="break-all">AWB {order.tracking_number}</span> : null}
+          {order.delivered_at ? (
+            <span>Delivered {formatDate(order.delivered_at)}</span>
+          ) : order.estimated_delivery_date ? (
+            <span>Est. delivery {formatDate(order.estimated_delivery_date)}</span>
+          ) : null}
+          {track ? (
+            <a href={track} target="_blank" rel="noreferrer noopener" className="tracked gold-underline text-gold">Track Shipment</a>
+          ) : null}
+        </div>
+      )}
+    </div>
   );
 }
 
-function OrdersPanel({ orders }: { orders: { id: string; order_number: string; status: string; total: number; created_at: string }[] }) {
+function OrdersPanel({ orders }: { orders: AccountOrder[] }) {
   return (
     <section>
       <h2 className="font-display text-2xl mb-6">Order History</h2>

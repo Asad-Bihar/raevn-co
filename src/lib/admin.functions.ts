@@ -146,14 +146,66 @@ export const getAdminOrder = createServerFn({ method: "GET" })
     return { order, items: items ?? [] };
   });
 
+export type AdminOrderStatus =
+  | "pending"
+  | "paid"
+  | "processing"
+  | "packed"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "refunded";
+
 export const updateOrderStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string; status: "pending" | "paid" | "shipped" | "delivered" | "cancelled" | "refunded" }) => d)
+  .inputValidator((d: { id: string; status: AdminOrderStatus }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const patch: { status: AdminOrderStatus; shipped_at?: string; delivered_at?: string } = {
+      status: data.status,
+    };
+    if (data.status === "shipped") patch.shipped_at = new Date().toISOString();
+    if (data.status === "delivered") patch.delivered_at = new Date().toISOString();
+    const { error } = await context.supabase
+      .from("orders")
+      .update(patch)
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export type ShippingInput = {
+  id: string;
+  courier_name?: string | null;
+  tracking_number?: string | null;
+  tracking_url?: string | null;
+  shipped_at?: string | null;
+  estimated_delivery_date?: string | null;
+  delivered_at?: string | null;
+  admin_notes?: string | null;
+};
+
+const nn = (v?: string | null) => {
+  const s = (v ?? "").trim();
+  return s === "" ? null : s;
+};
+
+export const updateOrderShipping = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: ShippingInput) => d)
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase
       .from("orders")
-      .update({ status: data.status })
+      .update({
+        courier_name: nn(data.courier_name),
+        tracking_number: nn(data.tracking_number),
+        tracking_url: nn(data.tracking_url),
+        shipped_at: nn(data.shipped_at),
+        estimated_delivery_date: nn(data.estimated_delivery_date),
+        delivered_at: nn(data.delivered_at),
+        admin_notes: nn(data.admin_notes),
+      })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };

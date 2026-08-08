@@ -210,7 +210,9 @@ export const getMyOrder = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: order, error } = await context.supabase
       .from("orders")
-      .select("*")
+      .select(
+        "id,order_number,email,phone,status,payment_method,razorpay_payment_id,subtotal,shipping,gst,total,created_at,ship_first_name,ship_last_name,ship_address,ship_apartment,ship_city,ship_state,ship_pincode,ship_country,courier_name,tracking_number,tracking_url,shipped_at,estimated_delivery_date,delivered_at",
+      )
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
