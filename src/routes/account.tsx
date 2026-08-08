@@ -213,7 +213,7 @@ function AvatarBlock({ avatarPath, name, onChanged }: { avatarPath: string | nul
 type AccountData = {
   userId: string;
   email: string | null;
-  orders: { id: string; order_number: string; status: string; total: number; created_at: string }[];
+  orders: AccountOrder[];
   addresses: unknown[];
   wishlist: { id: string; product_id: string; products: { id: string; slug: string; name: string; price: number; images: string[] } | null }[];
   lifetimeSpend: number;
@@ -284,7 +284,21 @@ function Overview({ data, onTab }: { data: AccountData; onTab: (t: Tab) => void 
 
 /* ---------------- Orders ---------------- */
 
-function OrderRow({ order }: { order: { id: string; order_number: string; status: string; total: number; created_at: string } }) {
+type AccountOrder = {
+  id: string;
+  order_number: string;
+  status: string;
+  total: number;
+  created_at: string;
+  courier_name?: string | null;
+  tracking_number?: string | null;
+  tracking_url?: string | null;
+  shipped_at?: string | null;
+  estimated_delivery_date?: string | null;
+  delivered_at?: string | null;
+};
+
+function OrderRow({ order }: { order: AccountOrder }) {
   return (
     <Link to="/order/$id" params={{ id: order.id }} className="p-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-sm hover:bg-card/60 transition-colors">
       <div className="font-medium">{order.order_number}</div>
@@ -295,7 +309,7 @@ function OrderRow({ order }: { order: { id: string; order_number: string; status
   );
 }
 
-function OrdersPanel({ orders }: { orders: { id: string; order_number: string; status: string; total: number; created_at: string }[] }) {
+function OrdersPanel({ orders }: { orders: AccountOrder[] }) {
   return (
     <section>
       <h2 className="font-display text-2xl mb-6">Order History</h2>
