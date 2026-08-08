@@ -127,6 +127,7 @@ function AdminOrders() {
                   <Row2 l="Total" v={INR.format(Number(detailQ.data.order?.total))} bold />
                   <Row2 l="Payment" v={`${detailQ.data.order?.payment_method}${detailQ.data.order?.razorpay_payment_id ? ` · ${detailQ.data.order.razorpay_payment_id}` : ""}`} />
                 </div>
+                {detailQ.data.order ? <ShippingEditor order={detailQ.data.order} /> : null}
               </div>
             )}
           </div>
