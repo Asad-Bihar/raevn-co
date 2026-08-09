@@ -10,6 +10,7 @@ import {
 } from "@/lib/products";
 import { formatINR, useCart, useWishlist } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
+import { ProductReviews } from "@/components/site/ProductReviews";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/shop/$slug")({
@@ -283,6 +284,8 @@ function PDP() {
           </dl>
         </div>
       </div>
+
+      <ProductReviews productId={p.id} productName={p.name} />
 
       {/* Related */}
       {related.length > 0 && (
