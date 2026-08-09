@@ -373,6 +373,7 @@ export type Database = {
       reviews: {
         Row: {
           admin_note: string | null
+          author_name: string
           body: string
           created_at: string
           id: string
@@ -387,6 +388,7 @@ export type Database = {
         }
         Insert: {
           admin_note?: string | null
+          author_name?: string
           body?: string
           created_at?: string
           id?: string
@@ -401,6 +403,7 @@ export type Database = {
         }
         Update: {
           admin_note?: string | null
+          author_name?: string
           body?: string
           created_at?: string
           id?: string

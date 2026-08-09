@@ -1,0 +1,1 @@
+ALTER TABLE public.reviews ADD COLUMN author_name text NOT NULL DEFAULT 'RAEVN Customer';
