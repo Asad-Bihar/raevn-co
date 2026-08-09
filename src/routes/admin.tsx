@@ -21,6 +21,7 @@ const NAV = [
   { to: "/admin/products", label: "Products" },
   { to: "/admin/orders", label: "Orders" },
   { to: "/admin/customers", label: "Customers" },
+  { to: "/admin/reviews", label: "Reviews" },
   { to: "/admin/inventory", label: "Inventory" },
   { to: "/admin/collections", label: "Collections" },
   { to: "/admin/analytics", label: "Analytics" },

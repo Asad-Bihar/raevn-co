@@ -336,3 +336,59 @@ export const getAdminAnalytics = createServerFn({ method: "GET" })
       topProducts,
     };
   });
+
+// ============ REVIEWS ============
+
+export type AdminReviewStatus = "pending" | "approved" | "rejected";
+
+export const listAdminReviews = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { data, error } = await context.supabase
+      .from("reviews")
+      .select("*, products(name, slug)")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+
+    const rows = (data ?? []) as any[];
+    const paths = rows.flatMap((r) => (r.images ?? []) as string[]);
+    let signed: Record<string, string> = {};
+    if (paths.length) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: urls } = await supabaseAdmin.storage
+        .from("review-images")
+        .createSignedUrls(paths, 60 * 60);
+      signed = Object.fromEntries(
+        (urls ?? []).filter((u: any) => u.signedUrl && u.path).map((u: any) => [u.path, u.signedUrl]),
+      );
+    }
+    return rows.map((r) => ({
+      ...r,
+      image_urls: ((r.images ?? []) as string[]).map((p) => signed[p]).filter(Boolean),
+    }));
+  });
+
+export const setReviewStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; status: AdminReviewStatus; admin_note?: string | null }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase
+      .from("reviews")
+      .update({ status: data.status, admin_note: nn(data.admin_note) })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteReview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string }) => d)
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase.from("reviews").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
