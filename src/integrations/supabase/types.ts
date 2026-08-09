@@ -370,6 +370,62 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          admin_note: string | null
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          images: string[]
+          product_id: string
+          rating: number
+          status: Database["public"]["Enums"]["review_status"]
+          title: string | null
+          updated_at: string
+          user_id: string
+          verified_purchase: boolean
+        }
+        Insert: {
+          admin_note?: string | null
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          images?: string[]
+          product_id: string
+          rating: number
+          status?: Database["public"]["Enums"]["review_status"]
+          title?: string | null
+          updated_at?: string
+          user_id: string
+          verified_purchase?: boolean
+        }
+        Update: {
+          admin_note?: string | null
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          images?: string[]
+          product_id?: string
+          rating?: number
+          status?: Database["public"]["Enums"]["review_status"]
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_purchase?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -429,6 +485,10 @@ export type Database = {
         Args: { _order_id: string; _payment_id: string }
         Returns: undefined
       }
+      has_purchased: {
+        Args: { _product_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -449,6 +509,7 @@ export type Database = {
         | "cancelled"
         | "refunded"
       payment_method: "razorpay" | "cod"
+      review_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -588,6 +649,7 @@ export const Constants = {
         "refunded",
       ],
       payment_method: ["razorpay", "cod"],
+      review_status: ["pending", "approved", "rejected"],
     },
   },
 } as const
