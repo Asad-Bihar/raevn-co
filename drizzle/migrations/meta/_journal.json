@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798200631094,
+      "tag": "0000_remove_unbound_product_image_read_policy",
+      "breakpoints": true
+    }
+  ]
+}
